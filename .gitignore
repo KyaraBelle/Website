@@ -1,0 +1,10 @@
+#Database Credentials
+.streamlit/secrets.toml
+
+#Pytthon Cache Files
+__pycache__/
+*.pyc
+
+#Virtual Environment
+.venv/
+venv/
