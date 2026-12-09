@@ -1,3 +1,77 @@
+--TASK 1-1
+CREATE OR REPLACE PROCEDURE Staff_hire_sp (
+    p_first_name DH_STAFF.FNAME%TYPE,
+    p_last_name DH_STAFF.LNAME%TYPE,
+    p_position DH_STAFF.POSITION%TYPE,
+    p_branchno DH_STAFF.BRANCHNO%TYPE,
+    p_dob DH_STAFF.DOB%TYPE,
+    p_salary DH_STAFF.SALARY%TYPE,
+    p_telephone DH_STAFF.TELEPHONE%TYPE,
+    p_mobile DH_STAFF.MOBILE%TYPE,
+    p_email DH_STAFF.EMAIL%TYPE)
+IS
+    v_prefix VARCHAR2(2);
+    v_max NUMBER;
+    v_staffno DH_STAFF.STAFFNO%TYPE;
+BEGIN
+    if p_branchno = 'B002' OR p_branchno = 'B005'
+        THEN v_prefix := 'SL';
+    elsif p_branchno = 'B003'
+        THEN v_prefix := 'SG';
+    elsif p_branchno = 'B004'
+        THEN v_prefix := 'SB';
+    elsif p_branchno = 'B007'
+        THEN v_prefix := 'SA';
+    else
+        RAISE_APPLICATION_ERROR(-20001, 'Invalid Branch Number');
+    end if;
+    
+    SELECT MAX(TO_NUMBER(SUBSTR(STAFFNO, 3))) INTO v_max
+    FROM DH_STAFF WHERE SUBSTR(STAFFNO, 1, 2) = v_prefix;
+    
+    --if no staff exists with prefix
+    if v_max IS NULL
+        THEN v_max := 0;
+    end if;
+    
+    --create new staff number
+    v_staffno := v_prefix || (v_max + 1);
+    
+    INSERT INTO DH_STAFF(STAFFNO, FNAME, LNAME, POSITION, SEX, DOB, SALARY, BRANCHNO, TELEPHONE, MOBILE, EMAIL)
+    VALUES(v_staffno, p_first_name, p_last_name, p_position, NULL, p_dob, p_salary, p_branchno, p_telephone, p_mobile, p_email);
+      
+    COMMIT;
+END Staff_hire_sp;
+/
+
+
+--TASK 1-2
+CREATE OR REPLACE PROCEDURE Staff_update_sp (
+    p_staffno DH_STAFF.STAFFNO%TYPE,
+    p_salary DH_STAFF.SALARY%TYPE,
+    p_telephone DH_STAFF.TELEPHONE%TYPE,
+    p_mobile DH_STAFF.MOBILE%TYPE,
+    p_email DH_STAFF.EMAIL%TYPE)
+IS
+BEGIN
+    UPDATE DH_STAFF
+    SET SALARY = p_salary,
+        TELEPHONE = p_telephone,
+        MOBILE = p_mobile,
+        EMAIL = p_email
+    WHERE STAFFNO = p_staffno;
+    
+    --if no staff exists with staff number
+    if SQL%ROWCOUNT = 0
+        THEN RAISE_APPLICATION_ERROR(-20002, 'Invalid Staff Number');
+    end if;
+    
+    COMMIT;
+END Staff_update_sp;
+/
+
+
+
 
 -- TASK 2-1
 CREATE OR REPLACE FUNCTION get_branch_address (
@@ -41,6 +115,8 @@ IF v_count > 0 THEN
     SET street = p_street, city = p_city, postcode = p_postcode
     WHERE branchno = p_branchno;
     COMMIT;
+ELSE
+    RAISE_APPLICATION_ERROR(-20003, 'Invalid Branch Number'); --added for invalid
 END IF;
 END;
 /
@@ -64,8 +140,11 @@ BEGIN
     INTO v_max
     FROM DH_BRANCH;
     
-    IF v_max = NULL THEN
+    IF v_max IS NULL THEN
         v_max := 'B001';
+        INSERT INTO DH_BRANCH --added insert to save new values for empty table
+        VALUES(v_max, p_street, p_city, p_postcode);
+        COMMIT;
         
     ELSE
         -- set chars
