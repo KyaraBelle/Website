@@ -355,6 +355,14 @@ def apply_stylesheet():
     border-color: var(--hover);
 }
 
+/*Delete Form Button Hover*/
+.st-key-branch_delete_button button[kind="secondaryFormSubmit"]:hover,
+.st-key-client_delete_button button[kind="secondaryFormSubmit"]:hover {
+    background-color: #dc2626;
+    color: var(--surface);
+    border-color: #dc2626;
+}
+
 /*Form Button Focus*/
 .stFormSubmitButton button:focus-visible {
     outline: 2px solid var(--secondary);
