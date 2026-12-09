@@ -431,6 +431,51 @@ def apply_stylesheet():
     border-bottom: none;
 }
 
+/*Data Editor Container*/
+.stDataFrame {
+    background-color: var(--surface);
+    border: 1px solid var(--border);
+    border-radius: 8px;
+    padding: 5px;
+    transition: border-color 0.2s ease;
+}
+
+/*Data Editor Container Hover*/
+.stDataFrame:hover {
+    border-color: var(--secondary);
+}
+
+/*Data Editor Container Focus*/
+.stDataFrame:focus-within {
+    border-color: var(--primary);
+}
+
+/*Data Editor Inner Grid*/
+.stDataFrameGlideDataEditor {
+    border-radius: 6px;
+    overflow: hidden;
+}
+
+/*Data Editor Toolbar*/
+.stDataFrame [data-testid="stElementToolbar"] {
+    background-color: var(--surface);
+    border: 1px solid var(--border);
+    border-radius: 6px;
+    padding: 3px;
+}
+
+/*Data Editor Toolbar Buttons*/
+.stDataFrame [data-testid="stElementToolbar"] button {
+    color: var(--primary);
+    border-radius: 4px;
+    transition: all 0.2s ease;
+}
+
+/*Data Editor Toolbar Button Hover*/
+.stDataFrame [data-testid="stElementToolbar"] button:hover {
+    background-color: var(--secondary);
+    color: var(--primary);
+}
 
 
 
