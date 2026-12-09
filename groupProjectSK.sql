@@ -125,70 +125,44 @@ commit;
 
 
 -- TASK 2-3
-CREATE or REPLACE PROCEDURE new_branch (
-    p_street in DH_BRANCH.STREET%TYPE, 
-    p_city in DH_BRANCH.CITY%TYPE, 
-    p_postcode in DH_BRANCH.POSTCODE%TYPE)
+CREATE OR REPLACE PROCEDURE new_branch (
+    p_street IN DH_BRANCH.STREET%TYPE, 
+    p_city IN DH_BRANCH.CITY%TYPE, 
+    p_postcode IN DH_BRANCH.POSTCODE%TYPE)
 IS
-v_max VARCHAR2;
-v_number NUMBER;
-v_alph VARCHAR2;
-v_count NUMBER;
-
+    v_max DH_BRANCH.BRANCHNO%TYPE;
+    v_number NUMBER;
+    v_alph VARCHAR2(1);
 BEGIN
     SELECT MAX(BRANCHNO)
     INTO v_max
     FROM DH_BRANCH;
-    
+
     IF v_max IS NULL THEN
         v_max := 'B001';
-        INSERT INTO DH_BRANCH --added insert to save new values for empty table
-        VALUES(v_max, p_street, p_city, p_postcode);
-        COMMIT;
-        
     ELSE
-        -- set chars
+        --set chars
         v_alph := SUBSTR(v_max, 1, 1);
-         -- set number and add 1
-        v_number := MOD(TO_NUMBER(SUBSTR(v_max, 2, 3)) + 1, 100);
-        
-        FOR I IN 1..100 LOOP
-            
-            IF V_NUMBER = 0 THEN
-                V_NUMBER := V_NUMBER +1;
-            END IF;
-            
-            -- set new max
-            v_max := v_alph || LPAD(TO_CHAR(v_number), 3, '0');
-            
-            -- COUNT THE NEW VAR IN TABLE
-            SELECT COUNT(*)
-            INTO v_count
-            FROM DH_CLIENT
-            WHERE v_max = CLIENTNO;
-            
-            -- IF TABLE CONTAINS
-            IF v_count > 0 THEN
-                -- add 1 AND RESET COUNTER
-                v_number := MOD(v_number + 1, 100);
-                V_COUNT := 0;
-            
-            ELSE
-                INSERT INTO DH_BRANCH VALUES(v_max, p_street, p_city, p_postcode);
-                COMMIT;
-                EXIT;
-            END IF;
-            
-        END LOOP;
-        
-    END IF;            
 
-END ;
+        --set number and add 1
+        v_number := TO_NUMBER(SUBSTR(v_max, 2, 3)) + 1;
+
+        --check maximum branch number
+        IF v_number > 999 THEN
+            RAISE_APPLICATION_ERROR(-20004, 'Maximum Branch Number Reached');
+        END IF;
+
+        --set new max
+        v_max := v_alph || LPAD(TO_CHAR(v_number), 3, '0');
+    END IF;
+
+    --insert new branch
+    INSERT INTO DH_BRANCH (BRANCHNO, STREET, CITY, POSTCODE)
+    VALUES(v_max, p_street, p_city, p_postcode);
+
+    COMMIT;
+END;
 /
-
-commit;
-
-
 
 
 
