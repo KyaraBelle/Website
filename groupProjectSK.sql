@@ -1,0 +1,292 @@
+
+-- TASK 2-1
+CREATE OR REPLACE FUNCTION get_branch_address (
+    p_branchno IN DH_BRANCH.BRANCHNO%TYPE)
+RETURN VARCHAR2
+IS
+    v_address VARCHAR2(200);
+BEGIN
+    SELECT street || ', ' || city
+    INTO v_address
+    FROM DH_BRANCH
+    WHERE branchno = p_branchno;
+RETURN v_address;
+
+EXCEPTION
+    WHEN NO_DATA_FOUND THEN
+    RETURN 'Branch not found';
+END;
+/
+
+commit;
+
+
+-- Task 2-2
+
+CREATE OR REPLACE PROCEDURE update_branch (
+    p_branchno in DH_BRANCH.BRANCHNO%TYPE, 
+    p_street in DH_BRANCH.STREET%TYPE, 
+    p_city in DH_BRANCH.CITY%TYPE, 
+    p_postcode in DH_BRANCH.POSTCODE%TYPE)
+IS
+v_count NUMBER;
+BEGIN
+    SELECT COUNT(*)
+    INTO v_count
+    FROM DH_BRANCH
+    WHERE BRANCHNO = p_branchno;
+
+IF v_count > 0 THEN
+    UPDATE dh_branch
+    SET street = p_street, city = p_city, postcode = p_postcode
+    WHERE branchno = p_branchno;
+    COMMIT;
+END IF;
+END;
+/
+
+commit;
+
+
+-- TASK 2-3
+CREATE or REPLACE PROCEDURE new_branch (
+    p_street in DH_BRANCH.STREET%TYPE, 
+    p_city in DH_BRANCH.CITY%TYPE, 
+    p_postcode in DH_BRANCH.POSTCODE%TYPE)
+IS
+v_max VARCHAR2;
+v_number NUMBER;
+v_alph VARCHAR2;
+v_count NUMBER;
+
+BEGIN
+    SELECT MAX(BRANCHNO)
+    INTO v_max
+    FROM DH_BRANCH;
+    
+    IF v_max = NULL THEN
+        v_max := 'B001';
+        
+    ELSE
+        -- set chars
+        v_alph := SUBSTR(v_max, 1, 1);
+         -- set number and add 1
+        v_number := MOD(TO_NUMBER(SUBSTR(v_max, 2, 3)) + 1, 100);
+        
+        FOR I IN 1..100 LOOP
+            
+            IF V_NUMBER = 0 THEN
+                V_NUMBER := V_NUMBER +1;
+            END IF;
+            
+            -- set new max
+            v_max := v_alph || LPAD(TO_CHAR(v_number), 3, '0');
+            
+            -- COUNT THE NEW VAR IN TABLE
+            SELECT COUNT(*)
+            INTO v_count
+            FROM DH_CLIENT
+            WHERE v_max = CLIENTNO;
+            
+            -- IF TABLE CONTAINS
+            IF v_count > 0 THEN
+                -- add 1 AND RESET COUNTER
+                v_number := MOD(v_number + 1, 100);
+                V_COUNT := 0;
+            
+            ELSE
+                INSERT INTO DH_BRANCH VALUES(v_max, p_street, p_city, p_postcode);
+                COMMIT;
+                EXIT;
+            END IF;
+            
+        END LOOP;
+        
+    END IF;            
+
+END ;
+/
+
+commit;
+
+
+
+
+
+
+-- TASK 3-1
+CREATE OR REPLACE PROCEDURE new_client (
+    p_fname IN DH_CLIENT.FNAME%TYPE,
+    p_lname IN DH_CLIENT.LNAME%TYPE,
+    p_telno IN DH_CLIENT.TELNO%TYPE,
+    p_street IN DH_CLIENT.STREET%TYPE,
+    p_city IN DH_CLIENT.CITY%TYPE,
+    p_email IN DH_CLIENT.EMAIL%TYPE,
+    p_preftype IN DH_CLIENT.PREFTYPE%TYPE,
+    p_maxrent IN DH_CLIENT.MAXRENT%TYPE)
+    
+IS
+v_max VARCHAR2;
+v_number NUMBER;
+v_alph VARCHAR2;
+v_count NUMBER;
+
+BEGIN
+    SELECT MAX(CLIENTNO)
+    INTO v_max
+    FROM DH_CLIENT;
+    
+    IF v_max = NULL THEN
+        v_max := 'CR01';
+        
+    ELSE
+        -- set chars
+        v_alph := SUBSTR(v_max, 1, 2);
+         -- set number and add 1
+        v_number := MOD(TO_NUMBER(SUBSTR(v_max, 3, 2)) + 1, 100);
+        
+        FOR I IN 1..100 LOOP
+            
+            IF V_NUMBER = 0 THEN
+                V_NUMBER := V_NUMBER +1;
+            END IF;
+            
+            -- set new max
+            v_max := v_alph || LPAD(TO_CHAR(v_number), 2, '0');
+            
+            -- COUNT THE NEW VAR IN TABLE
+            SELECT COUNT(*)
+            INTO v_count
+            FROM DH_CLIENT
+            WHERE v_max = CLIENTNO;
+            
+            -- IF TABLE CONTAINS
+            IF v_count > 0 THEN
+                -- add 1 AND RESET COUNTER
+                v_number := MOD(v_number + 1, 100);
+                V_COUNT := 0;
+            
+            ELSE
+            -- insert and exit
+                INSERT INTO DH_CLIENT VALUES(v_max, p_fname, p_lname, p_telno, p_street,
+            p_city, p_email, p_preftype, p_maxrent);
+                COMMIT;
+                EXIT;
+            END IF;
+
+        END LOOP;
+        
+    END IF;   
+
+END;
+/
+
+commit;
+
+
+
+-- Task 3-2
+
+CREATE OR REPLACE PROCEDURE update_client (
+    p_clientno IN DH_CLIENT.CLIENTNO%TYPE,
+    p_fname IN DH_CLIENT.FNAME%TYPE,
+    p_lname IN DH_CLIENT.LNAME%TYPE,
+    p_telno IN DH_CLIENT.TELNO%TYPE,
+    p_street IN DH_CLIENT.STREET%TYPE,
+    p_city IN DH_CLIENT.CITY%TYPE,
+    p_email IN DH_CLIENT.EMAIL%TYPE,
+    p_preftype IN DH_CLIENT.PREFTYPE%TYPE,
+    p_maxrent IN DH_CLIENT.MAXRENT%TYPE)
+IS
+v_count NUMBER;
+BEGIN
+    SELECT COUNT(*)
+    INTO v_count
+    FROM DH_CLIENT
+    WHERE CLIENTNO = p_clientno;
+
+IF v_count > 0 THEN
+    UPDATE DH_CLIENT
+    SET FNAME = p_fname, LNAME = p_lname, TELNO = p_telno, STREET = p_street,
+    CITY = p_city, EMAIL = p_email, PREFTYPE = p_preftype, MAXRENT = p_maxrent
+    WHERE CLIENTNO = p_clientno;
+    COMMIT;
+END IF;
+END;
+/
+
+commit;
+
+-- extras
+
+CREATE OR REPLACE PROCEDURE delete_client (
+    p_clientno IN DH_CLIENT.CLIENTNO%TYPE)
+IS
+v_count NUMBER;
+BEGIN
+    SELECT COUNT(*)
+    INTO v_count
+    FROM DH_CLIENT
+    WHERE CLIENTNO = p_clientno;
+
+IF v_count > 0 THEN    
+    DELETE FROM dh_client
+    WHERE clientno = p_clientno;
+    COMMIT;
+END IF;
+END;
+/
+
+commit;
+
+CREATE OR REPLACE PROCEDURE delete_branch (
+    p_branchno IN DH_BRANCH.BRANCHNO%TYPE)
+IS
+v_count NUMBER;
+BEGIN
+    SELECT COUNT(*)
+    INTO v_count
+    FROM DH_BRANCH
+    WHERE BRANCHNO = p_branchno;
+
+IF v_count > 0 THEN    
+    DELETE FROM dh_branch
+    WHERE branchno = p_branchno;
+    COMMIT;
+END IF;
+END;
+/
+
+commit;
+
+
+
+CREATE OR REPLACE FUNCTION get_client_address (
+    p_clientno IN DH_CLIENT.CLIENTNO%TYPE
+)
+RETURN VARCHAR2
+IS
+    v_address VARCHAR2(200);
+BEGIN
+    SELECT street || ', ' || city
+    INTO v_address
+    FROM DH_CLIENT
+    WHERE clientno = p_clientno;
+
+RETURN v_address;
+
+EXCEPTION
+    WHEN NO_DATA_FOUND THEN
+    RETURN 'Client not found';
+END;
+/
+
+commit;
+
+
+
+
+
+
+
+
