@@ -87,10 +87,18 @@ with id_tab:
             )
         current_branch = branch.by_number[selected_branch]
 
+            # for task 2-1
+        r_address = ""            
+        try:
+            with database.get_connection() as connection:
+                with connection.cursor() as cursor:
+                    r_address = cursor.callfunc("get_branch_address", str, [current_branch[0]])
+        except oracledb.Error as e:
+            st.error(f"An error occurred while adding the branch: {e}")
+
         with street_column:
-            st.write("Street:", current_branch[1] or "")
-        with city_column:
-            st.write("City:", current_branch[2] or "")
+            st.write("Address:", r_address or "")
+
     else:
         st.info("There are no branches available to look up.")
 
