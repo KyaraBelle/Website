@@ -3,6 +3,7 @@ import stylesheet
 import database
 import oracledb
 import pandas as pd
+import re
 
 stylesheet.apply_stylesheet()
 
@@ -128,7 +129,7 @@ with add_tab:
     if add_branch:
         street = street.strip()
         city = city.strip()
-        postcode = postcode.strip()
+        postcode = postcode.strip().upper()
 
         if not street:
             st.error("Street is required.")
@@ -136,6 +137,8 @@ with add_tab:
             st.error("City is required.")
         elif not postcode:
             st.error("Postcode is required.")
+        elif not re.fullmatch(r"(?:GIR 0AA|[A-Z]{1,2}\d[A-Z\d]? \d[A-Z]{2})", postcode):
+            st.error("Please enter a valid UK postcode (e.g. SW1A 1AA).")
         else:
             try:
                 with database.get_connection() as connection:
@@ -214,7 +217,7 @@ with update_tab:
         if update_branch:
             street = street.strip()
             city = city.strip()
-            postcode = postcode.strip()
+            postcode = postcode.strip().upper()
 
             if not street:
                 st.error("Street is required.")
@@ -222,6 +225,8 @@ with update_tab:
                 st.error("City is required.")
             elif not postcode:
                 st.error("Postcode is required.")
+            elif not re.fullmatch(r"(?:GIR 0AA|[A-Z]{1,2}\d[A-Z\d]? \d[A-Z]{2})", postcode):
+                st.error("Please enter a valid UK postcode (e.g. SW1A 1AA).")
             else:
                 try:
                     with database.get_connection() as connection:
@@ -234,7 +239,7 @@ with update_tab:
                             ])
                     st.success("Branch updated successfully.")
                     branch.refresh()
-                    
+
                 except oracledb.Error as e:
                     st.error(f"An error occurred while updating the branch: {e}")
 

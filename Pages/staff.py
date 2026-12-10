@@ -40,6 +40,19 @@ hire_tab, update_tab = st.tabs(["Hire Staff", "Update Staff"])
 #Hire Staff
 with hire_tab:
     st.subheader("Staff Hiring Form")
+
+    connection = database.get_connection()
+    cursor = connection.cursor()
+
+    cursor.execute("""
+        SELECT BRANCHNO
+        FROM DH_BRANCH
+        ORDER BY BRANCHNO
+    """)
+
+    branch_options = [row[0] for row in cursor.fetchall()]
+    cursor.close()
+    connection.close()
     
     #Form
     with st.form("staff_hiring_form"):
@@ -71,7 +84,7 @@ with hire_tab:
         with col2:
             last_name = st.text_input("Last Name", max_chars=50, key="staff_last_name")
             branchno = st.selectbox("Branch Number",
-                                    ["B002", "B003", "B004", "B005", "B007"], 
+                                    branch_options,
                                     key="staff_branchno")
             salary = st.number_input("Salary", 
                                      min_value=0, 

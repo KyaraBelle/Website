@@ -1,5 +1,5 @@
 --TASK 1-1
-CREATE OR REPLACE PROCEDURE Staff_hire_sp (
+create or replace PROCEDURE Staff_hire_sp (
     p_first_name DH_STAFF.FNAME%TYPE,
     p_last_name DH_STAFF.LNAME%TYPE,
     p_position DH_STAFF.POSITION%TYPE,
@@ -14,32 +14,34 @@ IS
     v_max NUMBER;
     v_staffno DH_STAFF.STAFFNO%TYPE;
 BEGIN
-    if p_branchno = 'B002' OR p_branchno = 'B005'
-        THEN v_prefix := 'SL';
-    elsif p_branchno = 'B003'
-        THEN v_prefix := 'SG';
-    elsif p_branchno = 'B004'
-        THEN v_prefix := 'SB';
-    elsif p_branchno = 'B007'
-        THEN v_prefix := 'SA';
-    else
-        RAISE_APPLICATION_ERROR(-20001, 'Invalid Branch Number');
+    --generate prefix based on branch city
+    BEGIN
+        SELECT 'S' || UPPER(SUBSTR(TRIM(CITY), 1, 1)) INTO v_prefix
+        FROM DH_BRANCH WHERE BRANCHNO = p_branchno;
+    EXCEPTION
+        WHEN NO_DATA_FOUND THEN
+            RAISE_APPLICATION_ERROR(-20001, 'Invalid Branch Number');
+    END;
+
+    --if branch city is invalid
+    if LENGTH(v_prefix) != 2
+        THEN RAISE_APPLICATION_ERROR(-20006, 'Invalid Branch City');
     end if;
-    
+
     SELECT MAX(TO_NUMBER(SUBSTR(STAFFNO, 3))) INTO v_max
     FROM DH_STAFF WHERE SUBSTR(STAFFNO, 1, 2) = v_prefix;
-    
+
     --if no staff exists with prefix
     if v_max IS NULL
         THEN v_max := 0;
     end if;
-    
+
     --create new staff number
     v_staffno := v_prefix || (v_max + 1);
-    
+
     INSERT INTO DH_STAFF(STAFFNO, FNAME, LNAME, POSITION, SEX, DOB, SALARY, BRANCHNO, TELEPHONE, MOBILE, EMAIL)
     VALUES(v_staffno, p_first_name, p_last_name, p_position, NULL, p_dob, p_salary, p_branchno, p_telephone, p_mobile, p_email);
-      
+
     COMMIT;
 END Staff_hire_sp;
 /
@@ -306,7 +308,17 @@ IF v_count > 0 THEN
     DELETE FROM dh_branch
     WHERE branchno = p_branchno;
     COMMIT;
+ELSE
+    RAISE_APPLICATION_ERROR(-20005, 'Invalid Branch Number');
 END IF;
+
+EXCEPTION
+    WHEN OTHERS THEN
+        IF SQLCODE = -2292 THEN
+            RAISE_APPLICATION_ERROR(-20007, 'Cannot delete branch because dependent records exist');
+        ELSE
+            RAISE;
+        END IF;
 END;
 /
 
